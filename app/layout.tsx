@@ -14,9 +14,11 @@ const manrope = Manrope({
 });
 
 const instagramUrl = "https://www.instagram.com/slk_autorepair/";
-const barRegistrationLabel = "BAR ARD #: pending";
-const contactPhoneDisplay = "916-123-1234";
-const contactSmsHref = "sms:+19161231234";
+const registeredBusinessName = "SLK AUTO REPAIR - 7KJU294";
+const barRegistrationLabel = "BAR Registration: ARD 314133";
+const contactEmail = "slkautorepair@gmail.com";
+const contactPhoneDisplay = "(916) 291-7337";
+const contactSmsHref = "sms:+19162917337";
 
 export function generateMetadata(): Metadata {
   if (isHoldingSite()) {
@@ -131,13 +133,14 @@ export default function RootLayout({
                     </p>
                     <p className="text-xs">
                       Email:{" "}
-                      <span className="font-medium">
-                        slkautorepair@gmail.com
-                      </span>
+                      <a href={`mailto:${contactEmail}`} className="font-medium hover:text-brand-accent">
+                        {contactEmail}
+                      </a>
                     </p>
                     <p className="text-xs">
                       Service area: Sacramento and nearby neighborhoods.
                     </p>
+                    <p className="text-xs">{registeredBusinessName}</p>
                     <p className="text-xs">{barRegistrationLabel}</p>
                   </div>
 
