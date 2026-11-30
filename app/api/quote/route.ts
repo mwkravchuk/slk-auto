@@ -98,11 +98,14 @@ export async function POST(req: Request) {
     }
 
     const mode = process.env.SLK_EMAIL_MODE;
-    if (mode !== "test" && mode !== "live") {
+    if (mode !== "test" && mode !== "live" && mode !== "demo-live") {
       return NextResponse.json({ error: "Email delivery is disabled in this environment." }, { status: 503 });
     }
     if (mode === "live" && (process.env.VERCEL_ENV !== "production" || process.env.TURNSTILE_EXPECTED_HOSTNAME !== "www.slkautorepair.com")) {
       return NextResponse.json({ error: "Live email delivery is unavailable here." }, { status: 503 });
+    }
+    if (mode === "demo-live" && (process.env.VERCEL_ENV !== "production" || process.env.TURNSTILE_EXPECTED_HOSTNAME !== "demo.slkautorepair.com" || new URL(req.url).hostname !== "demo.slkautorepair.com")) {
+      return NextResponse.json({ error: "Demo email delivery is unavailable here." }, { status: 503 });
     }
     const test = mode === "test";
     const apiKey = process.env.RESEND_API_KEY;
