@@ -30,7 +30,7 @@ npm run deploy:vinext
 npm run preview:vinext -- --preview-name develop
 ```
 
-For automatic builds, connect `mwkravchuk/slk-auto` under the Worker's build settings. Select `main` as the production branch, enable Preview builds, and set `NODE_VERSION` to `24.23.0` in the Build variables. Use `npm run deploy:vinext` as the deploy command and `npm run preview:vinext` as the Preview command. Both commands build before uploading. Cloudflare uses the branch name as the Preview name.
+For automatic builds, connect `mwkravchuk/slk-auto` under the Worker's build settings and select `main` as the production branch. If the dashboard shows **Set up Worker Previews**, complete that switch to use isolated branch previews. Set `NODE_VERSION` to `24.23.0` in both the Production and Previews Base build variables. Use `npm run deploy:vinext` as the deploy command and `npm run preview:vinext` as the Preview command. Leave the optional build command empty because both commands build before uploading. Cloudflare uses the branch name as the Preview name.
 
 ## Test quote delivery on develop
 
