@@ -1,10 +1,11 @@
 # Quote system V1
 
-Email-only intake; no database. Demo and live are separate Vercel projects.
+Quote intake is email-only. Demo and live use separate deployments.
 
 ## Environment variables
 - SLK_SITE_VARIANT: full or holding
-- SLK_EMAIL_MODE: test or live; unset disables sending
+- Set `SLK_EMAIL_MODE` to `test`, `demo-live`, or `live`. An unset or `disabled` mode blocks sending.
+- Real delivery requires `SLK_DEPLOYMENT_ENV=production` and the canonical hostname for the selected mode. On Vercel, the handler falls back to `VERCEL_ENV` when `SLK_DEPLOYMENT_ENV` is unset.
 - SLK_TEST_EMAIL: designated test inbox (demo only)
 - SLK_QUOTE_TO_EMAIL: business inbox (live)
 - SLK_QUOTE_FROM_EMAIL: verified sender
@@ -24,7 +25,7 @@ Demo uses a managed widget restricted to demo.slkautorepair.com. Preview URLs ar
 - Check structured logs for submission ID and accepted message IDs, no customer PII.
 - Verify Resend delivery events and Reply-To behavior.
 - Verify DNS DMARC and choose policy with domain owner.
-- Evaluate Vercel firewall rate limiting before production; Turnstile is not a request quota.
+- Verify the Cloudflare Worker returns `429` when the quote rate limit is reached. Evaluate Vercel firewall rate limiting if releasing on Vercel.
 - Confirm demo and production deployment targets before promotion.
 
 ## Known limits

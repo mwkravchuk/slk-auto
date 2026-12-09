@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { QuoteForm } from "@/components/QuoteForm";
 import { RideshareInspectionGraphic } from "@/components/RideshareInspectionGraphic";
@@ -8,10 +9,6 @@ import {
   getServiceMenuItem,
   normalizeServiceId,
 } from "@/lib/services";
-
-type QuoteRequestContentProps = {
-  initialServiceType?: string;
-};
 
 function RequestNote() {
   return (
@@ -86,12 +83,14 @@ function SelectedServiceCard({ serviceType }: { serviceType: string }) {
   );
 }
 
-export function QuoteRequestContent({
-  initialServiceType,
-}: QuoteRequestContentProps) {
-  const [selectedServiceType, setSelectedServiceType] = useState(() =>
-    normalizeServiceId(initialServiceType)
-  );
+export function QuoteRequestContent() {
+  const searchParams = useSearchParams();
+  const initialServiceType = normalizeServiceId(searchParams.get("service"));
+  return <QuoteRequestForm key={initialServiceType} initialServiceType={initialServiceType} />;
+}
+
+function QuoteRequestForm({ initialServiceType }: { initialServiceType: string }) {
+  const [selectedServiceType, setSelectedServiceType] = useState(initialServiceType);
   const hasSelectedService = Boolean(getServiceMenuItem(selectedServiceType));
 
   return (

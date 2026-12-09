@@ -1,25 +1,12 @@
-// src/app/quote/page.tsx
+import { Suspense } from "react";
 import { QuoteRequestContent } from "@/components/QuoteRequestContent";
 import { isHoldingSite } from "@/lib/siteMode";
-import { normalizeServiceId } from "@/lib/services";
 import { redirect } from "next/navigation";
 
-type QuotePageProps = {
-  searchParams: Promise<{
-    service?: string | string[];
-  }>;
-};
-
-export default async function QuotePage({ searchParams }: QuotePageProps) {
+export default function QuotePage() {
   if (isHoldingSite()) {
     redirect("/");
   }
-
-  const params = await searchParams;
-  const requestedService = Array.isArray(params.service)
-    ? params.service[0]
-    : params.service;
-  const initialServiceType = normalizeServiceId(requestedService);
 
   return (
     <div className="bg-white">
@@ -27,7 +14,9 @@ export default async function QuotePage({ searchParams }: QuotePageProps) {
         <h1 className="mb-7 text-3xl font-semibold leading-tight text-slate-950 md:text-4xl">
           Request a quote
         </h1>
-        <QuoteRequestContent initialServiceType={initialServiceType} />
+        <Suspense>
+          <QuoteRequestContent />
+        </Suspense>
       </div>
     </div>
   );

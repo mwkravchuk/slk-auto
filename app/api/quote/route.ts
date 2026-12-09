@@ -101,13 +101,17 @@ export async function POST(req: Request) {
     if (mode !== "test" && mode !== "live" && mode !== "demo-live") {
       return NextResponse.json({ error: "Email delivery is disabled in this environment." }, { status: 503 });
     }
-    if (mode === "live" && (process.env.VERCEL_ENV !== "production" || process.env.TURNSTILE_EXPECTED_HOSTNAME !== "www.slkautorepair.com")) {
-      return NextResponse.json({ error: "Live email delivery is unavailable here." }, { status: 503 });
-    }
-    if (mode === "demo-live" && (process.env.VERCEL_ENV !== "production" || process.env.TURNSTILE_EXPECTED_HOSTNAME !== "demo.slkautorepair.com" || new URL(req.url).hostname !== "demo.slkautorepair.com")) {
-      return NextResponse.json({ error: "Demo email delivery is unavailable here." }, { status: 503 });
-    }
     const test = mode === "test";
+    const hostname = process.env.TURNSTILE_EXPECTED_HOSTNAME;
+    if (!test) {
+      const deploymentEnv = process.env.SLK_DEPLOYMENT_ENV ?? process.env.VERCEL_ENV;
+      const liveHostname = mode === "live" ? "www.slkautorepair.com" : "demo.slkautorepair.com";
+      if (deploymentEnv !== "production" || hostname !== liveHostname || new URL(req.url).hostname !== liveHostname) {
+        const label = mode === "live" ? "Live" : "Demo";
+        return NextResponse.json({ error: `${label} email delivery is unavailable here.` }, { status: 503 });
+      }
+    }
+
     const apiKey = process.env.RESEND_API_KEY;
     const to = test ? process.env.SLK_TEST_EMAIL : process.env.SLK_QUOTE_TO_EMAIL;
     const from = process.env.SLK_QUOTE_FROM_EMAIL;
@@ -123,7 +127,6 @@ export async function POST(req: Request) {
     }
 
     const secret = process.env.TURNSTILE_SECRET_KEY;
-    const hostname = process.env.TURNSTILE_EXPECTED_HOSTNAME;
     if (!secret || !hostname) {
       quoteLog("quote.security_config_missing", submissionId);
       return NextResponse.json({ error: "Security check unavailable. Please try again later." }, { status: 503 });

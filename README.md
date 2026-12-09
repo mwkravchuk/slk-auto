@@ -34,6 +34,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+For the Cloudflare Worker build and preview, see [the Cloudflare migration guide](docs/CLOUDFLARE-MIGRATION.md).
+
 ## SLK Deployment Setup
 
 This repo supports two Vercel production projects through `SLK_SITE_VARIANT`:

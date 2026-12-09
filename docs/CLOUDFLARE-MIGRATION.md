@@ -1,31 +1,39 @@
 # Cloudflare Workers migration
 
-Base: develop. Keep main and both existing Vercel deployments unchanged until rollout approval.
+Cloudflare Workers Static Assets serve scripts, styles, and images. vinext prerenders the home, services, and quote pages at build time and serves their HTML and React Server Component payloads from the asset binding. The quote form reads the requested service from the URL in the browser. The Worker runs `/api/quote` and allows approximately 10 submissions per minute per hostname and IP at each Cloudflare location. Turnstile verification and Resend's separate idempotency keys for owner and customer emails still apply.
 
-## Initial compatibility check
+## Local build
 
-From the migration branch with Node and npm installed:
+Use Node.js 24 LTS. The Cloudflare config loader fails under Node.js 22.18.0 for this dependency set.
 
 ```sh
 npm ci
+npm run lint
+npx tsc --noEmit
 npx vinext check
+npm run build:vinext
+npm run start:vinext
 ```
 
-Review the compatibility report, then run `npx vinext init` and select Cloudflare Workers. Inspect generated changes and commit the lockfile. Preserve existing Next.js scripts for rollback. Follow https://developers.cloudflare.com/workers/static-assets/migration-guides/vercel-to-workers/nextjs/ for the generated configuration and deployment commands. Use a separate Worker named `slk-auto-migration` for initial tests. Do not attach custom domains yet.
+The Cloudflare production build defaults to `SLK_SITE_VARIANT=holding`. Preview builds and local development default to `full`. The holding variant redirects `/services` and `/quote` to `/` and disables quote intake. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` at build time to render the Turnstile widget. The existing `npm run dev` and `npm run build` scripts serve the Next.js rollback path.
 
-## Runtime changes
+## Deploy the Worker and its develop Preview
 
-- Audit `app/api/quote/route.ts`: live and demo-live email modes currently depend on VERCEL_ENV. Preserve fail-closed behavior and exact hostname checks, introduce explicit deployment environment configuration, and leave live email disabled on temporary deployments.
-- Preserve Turnstile Siteverify, action and hostname checks, request size limits, and Resend idempotency keys.
-- Add native Workers rate-limit binding for quote POST requests; use trusted Cloudflare client IP, return 429 on rejection, and document per-location semantics. Tune limits after testing. No database required.
-- Keep site variant and public Turnstile key build/runtime handling consistent with the current UI. Keep Resend and Turnstile secrets server-only. Never commit credentials.
+Use one Cloudflare Worker named `slk-auto`. Its primary deployment is built from `main`, and its named `develop` Preview is built from `develop`. Use the stable Preview URL printed by the deployment command to share the full site.
 
-## Verification and rollout
+Enable a `workers.dev` subdomain on the intended Cloudflare account, then authenticate and deploy both environments:
 
-1. Build, lint, typecheck and exercise the Worker locally.
-2. Deploy an isolated workers.dev preview; email disabled by default. Use fictional requests and dedicated test credentials for integration tests.
-3. Verify mobile layout, valid/invalid/replayed challenges, oversized requests, rate limiting, idempotency and both test emails.
-4. Confirm Cloudflare DNS zone ownership/access and record current DNS and Vercel rollback settings before any cutover. The connected account did not expose the slkautorepair.com zone at initial inspection.
-5. Wire develop to demo Worker and main to production Worker with separate secrets and environment settings. Move demo first; obtain approval before moving production. Retain Vercel for rollback until verified.
+```sh
+npx cf auth login
+npm run deploy:vinext -- --dry-run
+npm run deploy:vinext
+npm run preview:vinext -- --preview-name develop
+```
 
-No live DNS, hosting, or credentials changed during initial setup.
+For automatic builds, connect `mwkravchuk/slk-auto` under the Worker's build settings. Select `main` as the production branch, enable Preview builds, and set `NODE_VERSION` to `24.23.0` in the Build variables. Use `npm run deploy:vinext` as the deploy command and `npm run preview:vinext` as the Preview command. Both commands build before uploading. Cloudflare uses the branch name as the Preview name.
+
+## Test quote delivery on develop
+
+Mail starts disabled. To test delivery, deploy the `develop` Preview with `SLK_EMAIL_MODE=test`, a Turnstile site key at build time, and the `TURNSTILE_EXPECTED_HOSTNAME`, `SLK_QUOTE_FROM_EMAIL`, and `SLK_TEST_EMAIL` text values. Set `RESEND_API_KEY` and `TURNSTILE_SECRET_KEY` as secrets on that Preview. Both messages go to the test inbox. Keep `SLK_EMAIL_MODE=disabled` in the shared Preview build settings for branches that do not need email.
+
+Before enabling production quote intake, run the [quote release checklist](QUOTE-RELEASE.md) and perform the custom-domain cutover. The full public site uses `SLK_SITE_VARIANT=full`, `SLK_DEPLOYMENT_ENV=production`, `SLK_EMAIL_MODE=live`, and matching Turnstile configuration for `www.slkautorepair.com`. The quote handler uses `VERCEL_ENV` on the Vercel path when `SLK_DEPLOYMENT_ENV` is unset.
