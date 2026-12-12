@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Link from "next/link";
 import Image from "next/image";
+import { contactEmail } from "@/lib/business";
 import { isHoldingSite } from "@/lib/siteMode";
 
 const manrope = Manrope({
@@ -16,7 +17,6 @@ const manrope = Manrope({
 const instagramUrl = "https://www.instagram.com/slk_autorepair/";
 const registeredBusinessName = "SLK AUTO REPAIR - 7KJU294";
 const barRegistrationLabel = "BAR Registration: ARD 314133";
-const contactEmail = "slkautorepair@gmail.com";
 const contactPhoneDisplay = "(916) 291-7337";
 const contactSmsHref = "sms:+19162917337";
 
@@ -160,6 +160,9 @@ export default function RootLayout({
                       </Link>
                       <Link href="/quote" className="hover:text-brand-accent">
                         Request a quote
+                      </Link>
+                      <Link href="/privacy" className="hover:text-brand-accent">
+                        Privacy policy
                       </Link>
                       <a
                         href={instagramUrl}
