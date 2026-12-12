@@ -452,8 +452,16 @@ export function QuoteForm({
         </button>
 
         <p className="text-[11px] leading-5 text-slate-500">
-          By submitting, you agree to be contacted by SLK Auto Repair about this
-          request.
+          By submitting, you agree that SLK Auto Repair may contact you about
+          this request.{" "}
+          <a
+            href="/privacy"
+            target="_blank"
+            rel="noopener"
+            className="font-medium text-slate-700 underline underline-offset-2 hover:text-brand-primary"
+          >
+            Privacy policy<span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </p>
       </div>
     </form>
