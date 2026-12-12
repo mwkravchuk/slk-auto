@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect, type FormEvent } from "react";
-import Link from "next/link";
 import Script from "next/script";
 import {
   normalizeServiceId,
@@ -453,17 +452,16 @@ export function QuoteForm({
         </button>
 
         <p className="text-[11px] leading-5 text-slate-500">
-          By submitting, you agree to be contacted by SLK Auto Repair about this
-          request. Read our{" "}
-          <Link
+          By submitting, you agree that SLK Auto Repair may contact you about
+          this request.{" "}
+          <a
             href="/privacy"
             target="_blank"
             rel="noopener"
             className="font-medium text-slate-700 underline underline-offset-2 hover:text-brand-primary"
           >
-            privacy policy<span className="sr-only"> (opens in a new tab)</span>
-          </Link>
-          .
+            Privacy policy<span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </p>
       </div>
     </form>

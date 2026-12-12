@@ -161,7 +161,11 @@ export default function RootLayout({
                       <Link href="/quote" className="hover:text-brand-accent">
                         Request a quote
                       </Link>
-                      <Link href="/privacy" className="hover:text-brand-accent">
+                      <Link
+                        href="/privacy"
+                        prefetch={false}
+                        className="hover:text-brand-accent"
+                      >
                         Privacy policy
                       </Link>
                       <a
